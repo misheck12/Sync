@@ -9,6 +9,7 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test:gradebook": "node --test tests/gradebook.test.mjs",
+    "test:student-import": "node --test tests/studentImport.test.mjs",
     "generate-pwa-assets": "node scripts/generate-pwa-assets.cjs"
   },
   "dependencies": {
@@ -37,9 +38,12 @@
     "@types/react": "^18.2.56",
     "@types/react-dom": "^18.2.19",
     "@types/web-push": "^3.6.4",
+    "@typescript-eslint/parser": "^6.21.0",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.18",
     "baseline-browser-mapping": "^2.10.21",
+    "eslint": "^8.57.1",
+    "eslint-plugin-react-hooks": "^4.6.2",
     "postcss": "^8.4.35",
     "sharp": "^0.34.5",
     "tailwindcss": "^3.4.1",
