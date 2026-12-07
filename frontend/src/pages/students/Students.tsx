@@ -5,6 +5,8 @@ import { Plus, Search, Filter, Edit2, Trash2, Eye, Upload, X, CheckSquare, Squar
 import ExportDropdown from '../../components/ExportDropdown';
 import { useAuth } from '../../context/AuthContext';
 import { useAppDialog } from '../../components/ui/AppDialogProvider';
+import StudentFormModal from './StudentFormModal';
+import StudentImportModal from './StudentImportModal';
 
 interface Student {
   id: string;
@@ -38,6 +40,8 @@ const Students = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const canManage = ['SUPER_ADMIN', 'SECRETARY', 'BURSAR'].includes(user?.role || '');
+  // Matches POST /students/bulk, which only admins and secretaries may call.
+  const canImport = ['SUPER_ADMIN', 'SECRETARY'].includes(user?.role || '');
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -47,9 +51,6 @@ const Students = () => {
   const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [importFile, setImportFile] = useState<File | null>(null);
-  const [importPreview, setImportPreview] = useState<any[]>([]);
-  const [isImporting, setIsImporting] = useState(false);
 
   // Pagination and Filters
   const [currentPage, setCurrentPage] = useState(1);
@@ -69,21 +70,6 @@ const Students = () => {
     const graduated = students.filter(s => s.status === 'GRADUATED').length;
     return { total, active, male, female, transferred, graduated };
   }, [students]);
-
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    admissionNumber: '',
-    dateOfBirth: '',
-    gender: 'MALE',
-    guardianName: '',
-    guardianPhone: '',
-    guardianEmail: '',
-    address: '',
-    classId: '',
-    branchId: '',
-    status: 'ACTIVE'
-  });
 
   useEffect(() => {
     fetchStudents();
@@ -122,23 +108,6 @@ const Students = () => {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      if (editingStudent) {
-        await api.put(`/students/${editingStudent.id}`, formData);
-      } else {
-        await api.post('/students', formData);
-      }
-      fetchStudents();
-      setShowModal(false);
-      resetForm();
-    } catch (error) {
-      console.error('Failed to save student', error);
-      alert('Failed to save student');
-    }
-  };
-
   const handleDelete = async (id: string) => {
     if (await confirm({
       title: 'Delete student?',
@@ -156,43 +125,16 @@ const Students = () => {
 
   const openEditModal = (student: Student) => {
     setEditingStudent(student);
-    setFormData({
-      firstName: student.firstName,
-      lastName: student.lastName,
-      admissionNumber: student.admissionNumber,
-      dateOfBirth: new Date(student.dateOfBirth).toISOString().split('T')[0],
-      gender: student.gender,
-      guardianName: student.guardianName,
-      guardianPhone: student.guardianPhone,
-      guardianEmail: student.guardianEmail || '',
-      address: student.address || '',
-      classId: student.classId,
-      branchId: student.branch?.id || '',
-      status: student.status
-    });
     setShowModal(true);
   };
 
   const openAddModal = () => {
-    resetForm();
+    setEditingStudent(null);
     setShowModal(true);
   };
 
-  const resetForm = () => {
-    setFormData({
-      firstName: '',
-      lastName: '',
-      admissionNumber: '',
-      dateOfBirth: '',
-      gender: 'MALE',
-      guardianName: '',
-      guardianPhone: '',
-      guardianEmail: '',
-      address: '',
-      classId: '',
-      branchId: '',
-      status: 'ACTIVE'
-    });
+  const closeStudentModal = () => {
+    setShowModal(false);
     setEditingStudent(null);
   };
 
@@ -225,87 +167,6 @@ const Students = () => {
       console.error('Failed to delete students', error);
       alert('Failed to delete selected students');
     }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setImportFile(file);
-
-      // Simple CSV Parse
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const text = event.target?.result as string;
-        const lines = text.split('\n');
-        const headers = lines[0].split(',').map(h => h.trim());
-
-        const data = lines.slice(1).filter(l => l.trim()).map(line => {
-          const values = line.split(',');
-          const obj: any = {};
-          headers.forEach((h, i) => {
-            obj[h] = values[i]?.trim();
-          });
-          return obj;
-        });
-        setImportPreview(data);
-      };
-      reader.readAsText(file);
-    }
-  };
-
-  const handleImport = async () => {
-    if (!importPreview.length) return;
-    setIsImporting(true);
-    try {
-      // Transform preview data to match API expectation
-      // We need to map class names to IDs or assume IDs are provided
-      // For simplicity, let's assume the CSV contains valid data or we map it here
-      // In a real app, we'd have a mapping step.
-      // Here we'll assume the CSV has: firstName,lastName,admissionNumber,dateOfBirth,gender,guardianName,guardianPhone,classId
-
-      const formattedData = importPreview.map(row => {
-        let classId = row.classId;
-
-        // Try to map class name to ID if ID is missing but name is present
-        if (!classId && row.className) {
-          const matchedClass = classes.find(c => c.name.toLowerCase() === row.className.toLowerCase());
-          if (matchedClass) {
-            classId = matchedClass.id;
-          }
-        }
-
-        return {
-          ...row,
-          classId,
-          gender: row.gender?.toUpperCase() || 'MALE',
-          // Ensure date is valid ISO string if possible, or let backend handle/fail
-        };
-      });
-
-      await api.post('/students/bulk', formattedData);
-      setShowImportModal(false);
-      setImportFile(null);
-      setImportPreview([]);
-      fetchStudents();
-      alert('Students imported successfully');
-    } catch (error: any) {
-      console.error('Import failed', error);
-      alert('Import failed: ' + (error.response?.data?.error?.[0]?.message || 'Check your CSV format'));
-    } finally {
-      setIsImporting(false);
-    }
-  };
-
-  const downloadTemplate = () => {
-    const headers = ['firstName', 'lastName', 'admissionNumber', 'dateOfBirth', 'gender', 'guardianName', 'guardianPhone', 'className', 'address'];
-    const csvContent = "data:text/csv;charset=utf-8," + headers.join(",");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "student_import_template.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   };
 
   // Apply all filters
@@ -346,13 +207,15 @@ const Students = () => {
         <div className="ds-actions">
           {canManage && (
             <>
-              <button
-                onClick={() => setShowImportModal(true)}
-                className="ds-button-outline"
-              >
-                <Upload size={20} />
-                <span>Import</span>
-              </button>
+              {canImport && (
+                <button
+                  onClick={() => setShowImportModal(true)}
+                  className="ds-button-outline"
+                >
+                  <Upload size={20} />
+                  <span>Import</span>
+                </button>
+              )}
               <button
                 onClick={openAddModal}
                 className="ds-button-primary"
@@ -805,287 +668,23 @@ const Students = () => {
         </div>
       </div>
 
-      {showImportModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 pb-safe">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto pb-safe">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold dark:text-white">Import Students</h2>
-              <button onClick={() => setShowImportModal(false)} className="text-gray-500 hover:text-gray-700">
-                <X size={24} />
-              </button>
-            </div>
+      <StudentImportModal
+        open={showImportModal}
+        classes={classes}
+        existingAdmissionNumbers={students.map(student => student.admissionNumber)}
+        onClose={() => setShowImportModal(false)}
+        onImported={fetchStudents}
+      />
 
-            <div className="space-y-6">
-              <div className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
-                <h3 className="font-medium text-blue-800 dark:text-blue-300 mb-2">Instructions</h3>
-                <ul className="list-disc list-inside text-sm text-blue-700 dark:text-blue-400 space-y-1">
-                  <li>Upload a CSV file with student details.</li>
-                  <li>Required columns: firstName, lastName, dateOfBirth, gender, className (or classId).</li>
-                  <li>Dates should be in YYYY-MM-DD format.</li>
-                  <li>
-                    <button onClick={downloadTemplate} className="underline font-medium hover:text-blue-900">
-                      Download Template CSV
-                    </button>
-                  </li>
-                </ul>
-                <div className="mt-3 pt-3 border-t border-blue-200">
-                  <p className="text-xs font-semibold text-blue-800 mb-1">Available Classes:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {classes.map(c => (
-                      <span key={c.id} className="text-xs bg-white px-2 py-1 rounded border border-blue-200 text-blue-600">
-                        {c.name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-xl p-8 text-center hover:border-blue-500 transition-colors">
-                <input
-                  type="file"
-                  accept=".csv"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  id="csv-upload"
-                />
-                <label htmlFor="csv-upload" className="cursor-pointer flex flex-col items-center">
-                  <Upload size={48} className="text-gray-400 dark:text-gray-500 mb-4" />
-                  <span className="text-lg font-medium text-gray-700 dark:text-gray-200">Click to upload CSV</span>
-                  <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">or drag and drop here</span>
-                </label>
-                {importFile && (
-                  <div className="mt-4 p-2 bg-gray-100 dark:bg-slate-700 rounded text-sm font-medium text-gray-700 dark:text-gray-200">
-                    Selected: {importFile.name}
-                  </div>
-                )}
-              </div>
-
-              {importPreview.length > 0 && (
-                <div>
-                  <h3 className="font-medium text-gray-800 dark:text-white mb-2">Preview ({importPreview.length} students)</h3>
-                  <div className="border border-gray-200 dark:border-slate-700 rounded-lg overflow-hidden max-h-60 overflow-y-auto">
-                    <table className="ds-table text-xs">
-                      <thead className="bg-gray-50 dark:bg-slate-700 font-medium text-gray-600 dark:text-gray-300">
-                        <tr>
-                          {Object.keys(importPreview[0]).slice(0, 5).map(key => (
-                            <th key={key} className="">{key}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
-                        {importPreview.slice(0, 5).map((row, i) => (
-                          <tr key={i} className="text-gray-700 dark:text-gray-300">
-                            {Object.values(row).slice(0, 5).map((val: any, j) => (
-                              <td key={j} className="px-3 py-2">{val}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {importPreview.length > 5 && (
-                      <div className="p-2 text-center text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-slate-700 border-t border-gray-100 dark:border-slate-600">
-                        ...and {importPreview.length - 5} more rows
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100 dark:border-slate-700">
-                <button
-                  onClick={() => setShowImportModal(false)}
-                  className="px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleImport}
-                  disabled={!importFile || isImporting}
-                  className="ds-button-primary"
-                >
-                  {isImporting ? (
-                    <><span>Importing...</span></>
-                  ) : (
-                    <>
-                      <Upload size={18} />
-                      <span>Import Students</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-end md:items-center justify-center z-50 overflow-y-auto pb-safe">
-          <div className="bg-white dark:bg-slate-800 rounded-t-xl md:rounded-xl p-6 w-full max-w-2xl md:my-8 h-[90vh] md:h-auto overflow-y-auto pb-safe">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold dark:text-white">{editingStudent ? 'Edit Student' : 'Add New Student'}</h2>
-              <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700 md:hidden">
-                Close
-              </button>
-            </div>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">First Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.firstName}
-                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                    className="ds-input"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Last Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.lastName}
-                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                    className="ds-input"
-                  />
-                </div>
-                {editingStudent && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Admission Number</label>
-                    <input
-                      type="text"
-                      value={formData.admissionNumber}
-                      readOnly
-                      disabled
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-gray-100 dark:bg-slate-600 text-gray-500 dark:text-gray-400"
-                    />
-                  </div>
-                )}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Date of Birth</label>
-                  <input
-                    type="date"
-                    required
-                    value={formData.dateOfBirth}
-                    onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    className="ds-input"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Gender</label>
-                  <select
-                    value={formData.gender}
-                    onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                    className="ds-input"
-                  >
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Class</label>
-                  <select
-                    required
-                    value={formData.classId}
-                    onChange={(e) => setFormData({ ...formData, classId: e.target.value })}
-                    className="ds-input"
-                  >
-                    <option value="">Select a class</option>
-                    {classes.map(cls => (
-                      <option key={cls.id} value={cls.id}>{cls.name}</option>
-                    ))}
-                  </select>
-                </div>
-                {/* Branch Selection - Only for Admins */}
-                {user?.role === 'SUPER_ADMIN' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Branch</label>
-                    <select
-                      value={formData.branchId || ''}
-                      onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
-                      className="ds-input"
-                    >
-                      <option value="">Select Branch (Optional)</option>
-                      {branches.map(branch => (
-                        <option key={branch.id} value={branch.id}>{branch.name}</option>
-                      ))}
-                    </select>
-                    <p className="text-xs text-slate-500 mt-1">Leave empty to auto-assign or use default.</p>
-                  </div>
-                )}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Guardian Name</label>
-                  <input
-                    type="text"
-                    value={formData.guardianName}
-                    onChange={(e) => setFormData({ ...formData, guardianName: e.target.value })}
-                    className="ds-input"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Guardian Phone</label>
-                  <input
-                    type="tel"
-                    value={formData.guardianPhone}
-                    onChange={(e) => setFormData({ ...formData, guardianPhone: e.target.value })}
-                    className="ds-input"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Guardian Email</label>
-                  <input
-                    type="email"
-                    value={formData.guardianEmail}
-                    onChange={(e) => setFormData({ ...formData, guardianEmail: e.target.value })}
-                    className="ds-input"
-                    placeholder="Optional - creates parent account"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Address</label>
-                  <textarea
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="ds-input"
-                    rows={3}
-                  />
-                </div>
-                {editingStudent && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
-                    <select
-                      value={formData.status}
-                      onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                      className="ds-input"
-                    >
-                      <option value="ACTIVE">Active</option>
-                      <option value="TRANSFERRED">Transferred</option>
-                      <option value="GRADUATED">Graduated</option>
-                      <option value="DROPPED_OUT">Dropped Out</option>
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-end space-x-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="ds-button-primary"
-                >
-                  {editingStudent ? 'Update Student' : 'Create Student'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <StudentFormModal
+        open={showModal}
+        student={editingStudent}
+        classes={classes}
+        branches={branches}
+        showBranch={user?.role === 'SUPER_ADMIN'}
+        onClose={closeStudentModal}
+        onSaved={fetchStudents}
+      />
     </div>
   );
 };

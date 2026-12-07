@@ -3,8 +3,10 @@ import { X } from 'lucide-react';
 import { Button } from './DesignSystem';
 
 /** Native dialog supplies inert background, focus containment and nested-modal behavior. */
-export default function Modal({ open, onClose, title, description, children, footer }: {
+export default function Modal({ open, onClose, title, description, children, footer, className }: {
   open: boolean; onClose: () => void; title: string; description?: string; children?: ReactNode; footer?: ReactNode;
+  /** Extra classes for the dialog element, e.g. a wider max-width for forms. */
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -25,7 +27,7 @@ export default function Modal({ open, onClose, title, description, children, foo
       if (previous?.isConnected) previous.focus();
     };
   }, [open]);
-  return <dialog ref={ref} className="ds-modal" aria-labelledby={`${id}-title`}
+  return <dialog ref={ref} className={className ? `ds-modal ${className}` : 'ds-modal'} aria-labelledby={`${id}-title`}
     aria-describedby={description ? `${id}-description` : undefined}
     onCancel={event => { event.preventDefault(); closeRef.current(); }}>
     <header className="ds-modal-header">
