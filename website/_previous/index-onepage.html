@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync | School Management System for Zambian Schools</title>
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self' file:;
+        script-src 'self' file:;
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com file:;
+        font-src 'self' https://fonts.gstatic.com;
+        img-src 'self' data: https:;
+        connect-src 'self' http://localhost:4001 https://sync-christian.bwangubwangu.net https://ipapi.co;
+        base-uri 'self';
+        form-action 'self';
+    ">
+    <meta name="description" content="Sync helps Zambian schools collect fees by Airtel Money and MTN MoMo, mark attendance, produce report cards and keep parents informed, with AI that saves teachers hours every week.">
+    <meta name="author" content="Bwangubwangu / Livingi Labs">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#123fa9">
+    <link rel="canonical" href="https://sync-christian.bwangubwangu.net/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sync-christian.bwangubwangu.net/">
+    <meta property="og:title" content="Sync | School Management System for Zambian Schools">
+    <meta property="og:description" content="Collect fees by mobile money, mark attendance, print report cards and keep parents informed. Free setup and training.">
+    <meta property="og:site_name" content="Sync School Management">
+    <meta property="og:image" content="https://sync-christian.bwangubwangu.net/img/web/master_ai_workspace.jpg">
+    <link rel="icon" type="image/png" href="brand/sync_icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css">
+    <style>
+        .shot img { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); width: 100%; }
+        .shot:hover img { border-color: var(--brand-300); }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" id="nav">
+        <div class="container nav-inner">
+            <a class="nav-logo" href="#top" aria-label="Sync home"><img src="brand/sync_logo_primary.png" alt="Sync" width="120" height="34"></a>
+            <nav class="nav-links" aria-label="Main">
+                <a href="#solutions">Why Sync</a>
+                <a href="#how">How it works</a>
+                <a href="#tour">Product tour</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+            <div class="nav-cta">
+                <a class="btn btn-ghost btn-sm" href="https://sync-christian.bwangubwangu.net/login">Log in</a>
+                <a class="btn btn-primary btn-sm" href="#contact">Book a demo</a>
+            </div>
+            <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span></button>
+        </div>
+        <div class="mobile-menu" id="mobile-menu">
+            <a href="#solutions">Why Sync</a>
+            <a href="#how">How it works</a>
+            <a href="#tour">Product tour</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://sync-christian.bwangubwangu.net/login">Log in</a>
+            <a class="btn btn-primary btn-block" href="#contact">Book a demo</a>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- HERO: the fee ledger is the signature artifact -->
+        <section class="hero" id="top">
+            <div class="container hero-grid">
+                <div>
+                    <h1>Every kwacha of fees, <em>matched to the right child</em></h1>
+                    <p class="hero-sub">Parents pay by Airtel Money or MTN MoMo. Sync matches each payment to the student and updates the balance. It also handles attendance, report cards and parent messages, so your office stops chasing paper.</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-accent" href="#contact">Book a free demo</a>
+                        <a class="link-arrow" href="#pricing">See pricing &rarr;</a>
+                    </div>
+                    <ul class="hero-assure">
+                        <li><span class="tick" aria-hidden="true">&#10003;</span> Free setup and training</li>
+                        <li><span class="tick" aria-hidden="true">&#10003;</span> 30-day free trial</li>
+                        <li><span class="tick" aria-hidden="true">&#10003;</span> Works on any phone, nothing to install</li>
+                    </ul>
+                </div>
+                <div class="ledger-wrap">
+                    <figure>
+                        <div class="ledger">
+                            <table>
+                                <caption>Fees received today <small>EXAMPLE DATA</small></caption>
+                                <thead>
+                                    <tr><th scope="col">Student</th><th scope="col" class="amt">ZMW</th><th scope="col" class="col-st">Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="who"><b>Chanda Mwila</b><small>Grade 5B &middot; Airtel Money</small></td><td class="amt">1,500</td><td class="col-st"><span class="st ok"><span aria-hidden="true">&#10003;</span> <span class="stx">Matched</span></span></td></tr>
+                                    <tr><td class="who"><b>Mulenga Phiri</b><small>Grade 7A &middot; MTN MoMo</small></td><td class="amt">2,000</td><td class="col-st"><span class="st ok"><span aria-hidden="true">&#10003;</span> <span class="stx">Matched</span></span></td></tr>
+                                    <tr><td class="who"><b>Natasha Banda</b><small>Grade 3C &middot; MTN MoMo</small></td><td class="amt">750</td><td class="col-st"><span class="st ok"><span aria-hidden="true">&#10003;</span> <span class="stx">Matched</span></span></td></tr>
+                                    <tr><td class="who"><b>Unknown reference</b><small>Airtel Money &middot; needs a look</small></td><td class="amt">500</td><td class="col-st"><span class="st rev"><span aria-hidden="true">!</span> <span class="stx">Review</span></span></td></tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr><td>Received today</td><td class="amt">4,750</td><td class="col-st"></td></tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <figcaption class="ledger-note">Sample data, not real students. Payments that cannot be matched are flagged for your bursar instead of being lost.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM -> ANSWER as ruled rows -->
+        <section class="section" id="solutions">
+            <div class="container">
+                <div class="section-head">
+                    <h2>What changes in your school office</h2>
+                    <p>The same jobs your staff do today, with less chasing and fewer mistakes.</p>
+                </div>
+                <ul class="ruled">
+                    <li class="lead">
+                        <div class="today"><span class="lbl">Today</span><p>Fees arrive late and are hard to match to students.</p></div>
+                        <div class="sync"><span class="lbl">With Sync</span><h3>Mobile money fees, matched for you</h3><p>Parents pay by Airtel Money or MTN MoMo as usual. Sync matches each payment to the right student, updates the balance and sends a receipt. Your bursar sees who has paid and who owes, live.</p></div>
+                    </li>
+                    <li>
+                        <div class="today"><span class="lbl">Today</span><p>Registers are slow and get lost.</p></div>
+                        <div class="sync"><span class="lbl">With Sync</span><h3>One-tap attendance</h3><p>Teachers mark attendance from a phone. Parents get an SMS when a child is absent.</p></div>
+                    </li>
+                    <li>
+                        <div class="today"><span class="lbl">Today</span><p>Teachers lose hours writing lesson plans and quizzes.</p></div>
+                        <div class="sync"><span class="lbl">With Sync</span><h3>AI lesson plans and quizzes</h3><p>Generate a lesson plan or quiz in seconds and export to PDF or Word. Teachers review and edit before use.</p></div>
+                    </li>
+                    <li>
+                        <div class="today"><span class="lbl">Today</span><p>Report cards take days to compile.</p></div>
+                        <div class="sync"><span class="lbl">With Sync</span><h3>Report cards from entered marks</h3><p>Enter marks once. Sync works out grades and produces report cards in a Zambian curriculum format.</p></div>
+                    </li>
+                    <li>
+                        <div class="today"><span class="lbl">Today</span><p>Parents keep coming to the office to ask.</p></div>
+                        <div class="sync"><span class="lbl">With Sync</span><h3>Parents see it on their phone</h3><p>Grades, attendance and fee balance in the parent portal. Bulk SMS and WhatsApp for results, fees and events.</p></div>
+                    </li>
+                    <li>
+                        <div class="today"><span class="lbl">Today</span><p>Several campuses, no single view.</p></div>
+                        <div class="sync"><span class="lbl">With Sync</span><h3>All branches in one account</h3><p>Compare campuses, manage staff and track fees across every branch.</p></div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="section soft" id="how">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Three steps to go live</h2>
+                    <p>No technical skills needed. Our team does the heavy lifting.</p>
+                </div>
+                <ol class="steps">
+                    <li class="step"><h3>Sign up</h3><p>Register your school in about 5 minutes. We set up your terms, classes and fee structures for you.</p></li>
+                    <li class="step"><h3>Bring your data</h3><p>Upload Excel lists, or let us enter your records from handwritten registers.</p></li>
+                    <li class="step"><h3>Go live with training</h3><p>Your staff are trained on site or online. WhatsApp support stays with you afterwards.</p></li>
+                </ol>
+                <p class="steps-note"><strong>Setup and training are free</strong> on every plan.</p>
+            </div>
+        </section>
+
+        <!-- PRODUCT TOUR BY ROLE -->
+        <section class="section" id="tour">
+            <div class="container">
+                <div class="section-head">
+                    <h2>A view for everyone in your school</h2>
+                    <p>Each person sees only what they need.</p>
+                </div>
+                <div class="tabs" role="tablist" aria-label="Choose a role">
+                    <button class="tab" type="button" role="tab" id="t-admin" aria-selected="true" aria-controls="p-admin">Head teacher and admin</button>
+                    <button class="tab" type="button" role="tab" id="t-teacher" aria-selected="false" aria-controls="p-teacher" tabindex="-1">Teachers</button>
+                    <button class="tab" type="button" role="tab" id="t-parent" aria-selected="false" aria-controls="p-parent" tabindex="-1">Parents</button>
+                    <button class="tab" type="button" role="tab" id="t-student" aria-selected="false" aria-controls="p-student" tabindex="-1">Students</button>
+                </div>
+
+                <div class="panel active" role="tabpanel" id="p-admin" aria-labelledby="t-admin">
+                    <div>
+                        <h3>Full control of the school</h3>
+                        <p class="lead">Fees, staff, students and reports in one dashboard.</p>
+                        <ul class="checks">
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> AI accountant and live finance dashboard</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Mobile money payments matched automatically</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Staff roles: who can see and do what</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Admissions, promotions and branch management</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Data export and audit trail</li>
+                        </ul>
+                        <a class="btn btn-primary" href="#contact">See the admin demo</a>
+                    </div>
+                    <button class="shot" type="button" data-lightbox="img/web/finance_ai_dashboard.jpg" data-caption="Finance dashboard with AI insights"><img src="img/web/finance_ai_dashboard.jpg" width="1600" height="900" loading="lazy" alt="Finance dashboard showing fee collection and AI insights"><span class="shot-hint">Tap to enlarge</span></button>
+                </div>
+
+                <div class="panel" role="tabpanel" id="p-teacher" aria-labelledby="t-teacher" hidden>
+                    <div>
+                        <h3>More time to teach</h3>
+                        <p class="lead">Let Sync handle planning, marking and registers.</p>
+                        <ul class="checks">
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> AI lesson plans, exportable to PDF and Word</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> AI quiz and assessment creator</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Digital gradebook and result entry</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> One-tap attendance from a phone</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Class performance at a glance</li>
+                        </ul>
+                        <a class="btn btn-primary" href="#contact">See the teacher demo</a>
+                    </div>
+                    <button class="shot" type="button" data-lightbox="img/web/teacherAIMockup.jpg" data-caption="AI Teacher Assistant"><img src="img/web/teacherAIMockup.jpg" width="1600" height="900" loading="lazy" alt="AI teacher assistant generating a lesson plan"><span class="shot-hint">Tap to enlarge</span></button>
+                </div>
+
+                <div class="panel" role="tabpanel" id="p-parent" aria-labelledby="t-parent" hidden>
+                    <div>
+                        <h3>Parents always in the loop</h3>
+                        <p class="lead">No more queues at the school office to ask about a child.</p>
+                        <ul class="checks">
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> SMS and WhatsApp alerts for attendance and results</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> View and download report cards</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Fee balance and payment history</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> School calendar and announcements</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Message teachers directly</li>
+                        </ul>
+                        <a class="btn btn-primary" href="#contact">See the parent demo</a>
+                    </div>
+                    <button class="shot" type="button" data-lightbox="img/web/parentuimockup.jpg" data-caption="Parent portal"><img src="img/web/parentuimockup.jpg" width="1600" height="900" loading="lazy" alt="Parent portal showing a child's grades and fee balance"><span class="shot-hint">Tap to enlarge</span></button>
+                </div>
+
+                <div class="panel" role="tabpanel" id="p-student" aria-labelledby="t-student" hidden>
+                    <div>
+                        <h3>Learning beyond the classroom</h3>
+                        <p class="lead">Students get their own timetable, work and an AI tutor.</p>
+                        <ul class="checks">
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> AI tutor for extra help</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Timetable and exam schedule</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Homework and online quizzes</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Live video lessons</li>
+                            <li><span class="tick" aria-hidden="true">&#10003;</span> Resources in one place</li>
+                        </ul>
+                        <a class="btn btn-primary" href="#contact">See the student demo</a>
+                    </div>
+                    <button class="shot" type="button" data-lightbox="img/web/virtualclassmockup.jpg" data-caption="Virtual classroom"><img src="img/web/virtualclassmockup.jpg" width="1600" height="900" loading="lazy" alt="Virtual classroom with live video lesson"><span class="shot-hint">Tap to enlarge</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EVERYTHING INCLUDED -->
+        <section class="section soft" id="features">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Everything a school needs</h2>
+                </div>
+                <div class="caps">
+                    <div class="cap"><h3>Students and records</h3><ul><li>Admissions and student profiles</li><li>Class lists and promotion</li><li>Bulk import from Excel</li></ul></div>
+                    <div class="cap"><h3>Fees and finance</h3><ul><li>Fee structures and balances</li><li>Receipts, invoices, payment plans</li><li>Expenses, reports, scholarships</li></ul></div>
+                    <div class="cap"><h3>Teaching and learning</h3><ul><li>Timetable and syllabus tracking</li><li>Gradebook and report cards</li><li>Homework and online quizzes</li></ul></div>
+                    <div class="cap"><h3>Attendance</h3><ul><li>One-tap marking</li><li>Automatic SMS to parents</li><li>Attendance analytics</li></ul></div>
+                    <div class="cap"><h3>Communication</h3><ul><li>Bulk SMS and WhatsApp</li><li>Announcements and messages</li><li>Class and parent forums</li></ul></div>
+                    <div class="cap"><h3>Management</h3><ul><li>Staff roles and permissions</li><li>Multiple branches</li><li>Audit log and data export</li></ul></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING -->
+        <section class="section" id="pricing">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Plans for every school size</h2>
+                    <p>Free setup and training on every plan.</p>
+                </div>
+                <div class="billing" role="group" aria-label="Billing period">
+                    <button type="button" id="bill-monthly" aria-pressed="true">Monthly</button>
+                    <button type="button" id="bill-yearly" aria-pressed="false">Yearly</button>
+                </div>
+                <div class="pricing-grid" id="pricing-grid" aria-live="polite">
+                    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+                </div>
+                <p class="price-note">Not sure which plan fits? <a href="#contact">Talk to us</a> and we will recommend one.</p>
+            </div>
+        </section>
+
+        <!-- SAVINGS -->
+        <section class="section soft" id="savings">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Estimate the time Sync could save</h2>
+                    <p>Move the sliders to match your school.</p>
+                </div>
+                <div class="calc">
+                    <div>
+                        <div class="slider"><label for="roi-students">Students <span id="roi-students-val">500</span></label><input type="range" id="roi-students" min="50" max="3000" step="50" value="500"></div>
+                        <div class="slider"><label for="roi-teachers">Teachers <span id="roi-teachers-val">20</span></label><input type="range" id="roi-teachers" min="5" max="150" step="1" value="20"></div>
+                        <div class="slider"><label for="roi-admins">Admin staff <span id="roi-admins-val">3</span></label><input type="range" id="roi-admins" min="1" max="20" step="1" value="3"></div>
+                    </div>
+                    <div class="results">
+                        <div class="result"><span>Hours saved per month</span><b id="roi-hours">0</b></div>
+                        <div class="result"><span>Estimated monthly value</span><b id="roi-money">0</b></div>
+                        <p class="fine">A rough estimate from average hours teachers and admin staff spend on planning, fee reconciliation and reports. Your results will vary.</p>
+                        <a class="btn btn-primary" href="#contact">Get a plan for my school</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATA -->
+        <section class="section" id="security">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Your school's data stays yours</h2>
+                </div>
+                <div class="plain3">
+                    <div><h3>Role-based access</h3><p>Teachers see their own classes. Bursars see finance. Parents see only their children.</p></div>
+                    <div><h3>Stored in the cloud</h3><p>If the power goes out at school, your records are safe and there when you log back in.</p></div>
+                    <div><h3>Logged and exportable</h3><p>We never sell school data. Every action is logged, and you can export your data at any time. Read our <a href="privacy-policy.html">Privacy Policy</a>.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section soft" id="faq">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Questions school leaders ask</h2>
+                </div>
+                <div class="faq">
+                    <details><summary>Do we need fast internet?</summary><p>No. Sync is built to work on ordinary mobile data, including slower connections. Pages are kept light so they load quickly.</p></details>
+                    <details><summary>Can we use it on a phone?</summary><p>Yes. Sync works on any smartphone, tablet or computer through the browser. There is nothing to install. Teachers can mark attendance from their phones, and parents can check results on theirs.</p></details>
+                    <details><summary>We use paper records. Can we switch?</summary><p>Yes. Most of our schools came from paper. We can enter your data from handwritten registers, Excel files or photos of class lists. Setup help is free on every plan.</p></details>
+                    <details><summary>How does mobile money fee collection work?</summary><p>Parents pay with Airtel Money or MTN MoMo as they do now. Sync matches each payment to the right student and updates the balance. Payments it cannot match are flagged for your bursar. You see who has paid and who has not, in real time.</p></details>
+                    <details><summary>Is our students' data safe?</summary><p>Access is controlled by role, every action is logged, and your data is stored in the cloud. We never sell your data. See our <a href="privacy-policy.html">Privacy Policy</a> for details.</p></details>
+                    <details><summary>Do you train our staff?</summary><p>Yes, free with every plan. We train on site in Lusaka or online for other areas, and stay available on WhatsApp afterwards.</p></details>
+                    <details><summary>What if the power goes out?</summary><p>Your data is stored in the cloud, so nothing is lost. When power returns, log in and carry on. Staff can also continue from a phone on mobile data.</p></details>
+                    <details><summary>Can Sync handle more than one campus?</summary><p>Yes. The Professional and Enterprise plans support multiple branches, with a combined view and per-branch settings.</p></details>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL CTA + CONTACT -->
+        <section class="cta" id="contact">
+            <div class="container cta-grid">
+                <div>
+                    <h2>Give your teachers hours back every week</h2>
+                    <p class="lead">Tell us about your school and we will show you Sync working with your own kind of data. We are based in Lusaka and reply fast.</p>
+                    <ul class="contact-list">
+                        <li><a href="https://wa.me/260960231978?text=Hi%20Sync%20team%2C%20I'm%20interested%20in%20learning%20more%20about%20the%20school%20management%20system." target="_blank" rel="noopener"><span class="ci"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.600 6.600 0 0 0 1.400 3.500 15 15 0 0 0 5.800 5.100c2.100.9 2.100.6 2.500.6a2.100 2.100 0 0 0 1.400-1 1.700 1.700 0 0 0 .1-1c-.1-.1-.3-.2-.6-.3zM12 21.800a9.800 9.800 0 0 1-5-1.400l-.4-.2-3.700 1 1-3.600-.2-.4A9.900 9.900 0 1 1 12 21.800z"/></svg></span>Chat on WhatsApp: +260 960 231 978</a></li>
+                        <li><a href="tel:+260960231978"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.200 2 19.800 19.800 0 0 1-8.600-3.100 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/></svg></span>+260 960 231 978</a></li>
+                        <li><a href="mailto:sync@bwangubwangu.net"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>sync@bwangubwangu.net</a></li>
+                        <li><span><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>Cairo Road, Lusaka, Zambia</span></li>
+                    </ul>
+                </div>
+                <form class="form" id="contact-form" novalidate>
+                    <h3>Book a free demo</h3>
+                    <p class="sub">Takes one minute. We will contact you the same day.</p>
+                    <div class="form-msg" id="contact-msg" role="status"></div>
+                    <div class="row2">
+                        <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" placeholder="John Mwanza" required></div>
+                        <div class="field"><label for="school">School name</label><input id="school" name="school" type="text" autocomplete="organization" placeholder="Lusaka Academy"></div>
+                    </div>
+                    <div class="row2">
+                        <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+260 97X XXX XXX" required></div>
+                        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@school.edu.zm" required></div>
+                    </div>
+                    <div class="field"><label for="message">How can we help?</label><textarea id="message" name="message" placeholder="I would like a demo of fee collection and report cards."></textarea></div>
+                    <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+                    <button class="btn btn-accent btn-block" type="submit" id="contact-submit">Request my demo</button>
+                    <p class="legal">By sending this you agree to our <a href="privacy-policy.html">Privacy Policy</a>.</p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <img src="brand/sync_logo_primary_dark.png" alt="Sync" width="120" height="34">
+                    <p>School management built for Zambian schools. Fees, attendance, grades, reports and parent communication in one place.</p>
+                </div>
+                <div><h4>Product</h4><ul><li><a href="#solutions">Why Sync</a></li><li><a href="#tour">Product tour</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+                <div><h4>Get in touch</h4><ul><li><a href="#contact">Book a demo</a></li><li><a href="https://wa.me/260960231978" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://sync-christian.bwangubwangu.net/login">Log in</a></li></ul></div>
+                <div><h4>Legal</h4><ul><li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms-of-service.html">Terms of Service</a></li><li><a href="cookie-policy.html">Cookie Policy</a></li></ul></div>
+            </div>
+            <div class="footer-bottom"><span>&copy; <span id="year">2026</span> Sync School Management. All rights reserved.</span><span>Lusaka, Zambia</span></div>
+        </div>
+    </footer>
+
+    <a class="wa-float" href="https://wa.me/260960231978?text=Hi%20Sync%20team%2C%20I'm%20interested%20in%20learning%20more%20about%20the%20school%20management%20system." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.600 6.600 0 0 0 1.400 3.500 15 15 0 0 0 5.800 5.100c2.100.9 2.100.6 2.500.6a2.100 2.100 0 0 0 1.400-1 1.700 1.700 0 0 0 .1-1c-.1-.1-.3-.2-.6-.3zM12 21.800a9.800 9.800 0 0 1-5-1.400l-.4-.2-3.700 1 1-3.600-.2-.4A9.900 9.900 0 1 1 12 21.800z"/></svg></a>
+    <div class="mobile-bar" id="mobile-bar"><a class="btn btn-accent btn-block" href="#contact">Book a free demo</a></div>
+
+    <!-- Plan signup modal -->
+    <div class="modal" id="signup-modal" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+        <div class="modal-box">
+            <button class="modal-close" type="button" data-close aria-label="Close">&times;</button>
+            <div id="signup-body">
+                <h3 id="signup-title">Start your free trial</h3>
+                <span class="plan-pill" id="signup-plan">Plan</span>
+                <p style="color:var(--ink-2);margin-bottom:16px;font-size:.94rem">30 days free. No payment needed now. We will contact you to set up your school.</p>
+                <form id="signup-form" novalidate>
+                    <div class="form-msg" id="signup-msg" role="status"></div>
+                    <div class="field"><label for="signup-school">School name</label><input id="signup-school" type="text" autocomplete="organization" required></div>
+                    <div class="row2">
+                        <div class="field"><label for="signup-students">Number of students</label>
+                            <select id="signup-students" required><option value="">Select</option><option>1-100</option><option>101-300</option><option>301-500</option><option>501-1000</option><option>1001+</option></select></div>
+                        <div class="field"><label for="signup-role">Your role</label>
+                            <select id="signup-role"><option>Head Teacher</option><option>Administrator</option><option>Bursar</option><option>Owner</option><option>Other</option></select></div>
+                    </div>
+                    <div class="field"><label for="signup-name">Your name</label><input id="signup-name" type="text" autocomplete="name" required></div>
+                    <div class="row2">
+                        <div class="field"><label for="signup-phone">Phone / WhatsApp</label><input id="signup-phone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+                        <div class="field"><label for="signup-email">Email</label><input id="signup-email" type="email" autocomplete="email" required></div>
+                    </div>
+                    <div class="field"><label for="signup-location">Town / location</label><input id="signup-location" type="text" placeholder="Lusaka"></div>
+                    <button class="btn btn-primary btn-block" type="submit" id="signup-submit">Start free trial</button>
+                    <p class="legal" style="font-size:.8rem;color:var(--ink-3);margin-top:10px;text-align:center">By continuing you agree to our <a href="terms-of-service.html">Terms</a> and <a href="privacy-policy.html">Privacy Policy</a>.</p>
+                </form>
+            </div>
+            <div class="success" id="signup-success" hidden>
+                <div class="big" aria-hidden="true">&#10003;</div>
+                <h3>You are all set</h3>
+                <p style="color:var(--ink-2);margin-top:8px">Thank you. Our team will contact you shortly to set up your school.</p>
+                <div class="ref" id="signup-ref"></div>
+                <button class="btn btn-ghost" type="button" data-close>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+        <div class="modal-box"><button class="modal-close" type="button" data-close aria-label="Close preview">&times;</button><img id="lightbox-img" src="" alt=""><p id="lightbox-cap"></p></div>
+    </div>
+
+    <div class="cookie" id="cookie" role="region" aria-label="Cookie notice">
+        <p>We use cookies to make this site work and understand how it is used. See our <a href="cookie-policy.html">Cookie Policy</a>.</p>
+        <div><button class="btn btn-ghost btn-sm" id="cookie-decline" type="button">Decline</button><button class="btn btn-primary btn-sm" id="cookie-accept" type="button">Accept</button></div>
+    </div>
+
+    <script src="site.js"></script>
+</body>
+</html>

@@ -1528,8 +1528,11 @@ const OpsDashboard = () => {
         <div className="space-y-6">
           <section className="rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-800">
             <div className="flex items-center justify-between border-b border-gray-200 p-4 dark:border-slate-700">
-              <h2 className="font-semibold text-gray-900 dark:text-white">Plan pricing</h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Billed on ACTIVE students only — graduated/transferred/dropped-out students are excluded automatically.</p>
+              <div>
+                <h2 className="font-semibold text-gray-900 dark:text-white">Website and tenant plan pricing</h2>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Saved values publish to the website pricing page within 60 seconds and also drive tenant billing.</p>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Billed on ACTIVE students only. Graduated, transferred, and dropped-out students are excluded automatically.</p>
             </div>
             <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-4">
               {pricingPlans.map((plan) => {
@@ -1554,13 +1557,13 @@ const OpsDashboard = () => {
                       <input type="checkbox" checked={Boolean(value('setupFeeWaivedOnAnnual'))} onChange={(e) => updatePlanDraft(plan.plan, 'setupFeeWaivedOnAnnual', e.target.checked)} />
                       Waive setup fee on annual
                     </label>
-                    <label className="mb-2 block text-xs font-medium">AI requests included / mo
-                      <input type="number" className="mt-1 w-full rounded-md border border-black/10 bg-white/80 px-2 py-1 text-sm text-slate-900 dark:bg-slate-900/60 dark:text-white"
-                        value={value('aiIncludedUnits')} onChange={(e) => updatePlanDraft(plan.plan, 'aiIncludedUnits', e.target.value)} />
+                    <label className="mb-2 block text-xs font-medium">{plan.plan === 'FREE' ? 'AI requests (managed by trial policy below)' : 'AI requests included / mo'}
+                      <input type="number" disabled={plan.plan === 'FREE'} className="mt-1 w-full rounded-md border border-black/10 bg-white/80 px-2 py-1 text-sm text-slate-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900/60 dark:text-white"
+                        value={plan.plan === 'FREE' && billingSettings ? billingSettings.trialAiIncludedUnits : value('aiIncludedUnits')} onChange={(e) => updatePlanDraft(plan.plan, 'aiIncludedUnits', e.target.value)} />
                     </label>
-                    <label className="mb-2 block text-xs font-medium">SMS/WhatsApp included / mo
-                      <input type="number" className="mt-1 w-full rounded-md border border-black/10 bg-white/80 px-2 py-1 text-sm text-slate-900 dark:bg-slate-900/60 dark:text-white"
-                        value={value('smsIncludedUnits')} onChange={(e) => updatePlanDraft(plan.plan, 'smsIncludedUnits', e.target.value)} />
+                    <label className="mb-2 block text-xs font-medium">{plan.plan === 'FREE' ? 'SMS/WhatsApp (managed by trial policy below)' : 'SMS/WhatsApp included / mo'}
+                      <input type="number" disabled={plan.plan === 'FREE'} className="mt-1 w-full rounded-md border border-black/10 bg-white/80 px-2 py-1 text-sm text-slate-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-900/60 dark:text-white"
+                        value={plan.plan === 'FREE' && billingSettings ? billingSettings.trialSmsIncludedUnits : value('smsIncludedUnits')} onChange={(e) => updatePlanDraft(plan.plan, 'smsIncludedUnits', e.target.value)} />
                     </label>
                     <label className="mb-3 block text-xs font-medium">Minimum monthly bill
                       <input type="number" step="0.01" className="mt-1 w-full rounded-md border border-black/10 bg-white/80 px-2 py-1 text-sm text-slate-900 dark:bg-slate-900/60 dark:text-white"
