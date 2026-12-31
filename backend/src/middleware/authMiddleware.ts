@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { tenantStore } from './tenantContext';
 import { systemPrisma } from '../utils/prisma';
+import { validateAuthSession } from '../services/authSessionService';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -16,6 +17,7 @@ export interface AuthRequest extends Request {
     branchId?: string;
     impersonatedBy?: string;
     impersonationReason?: string;
+    sessionId?: string;
   };
 }
 
@@ -33,6 +35,20 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
     }
     req.user = user;
     const tid = user?.tenantId;
+    if (res.locals.domainTenant && res.locals.domainTenant.id !== tid) {
+      return res.status(403).json({ error: 'Tenant does not match portal hostname' });
+    }
+    if (!tid && user?.role !== 'PLATFORM_ADMIN') {
+      return res.status(403).json({ error: 'Tenant context missing. Please contact support.' });
+    }
+    try {
+      if (!await validateAuthSession(user, req)) {
+        return res.status(401).json({ error: 'Session expired or revoked. Please sign in again.' });
+      }
+    } catch (error) {
+      console.error('[Sessions] Failed to validate session', error);
+      return res.status(503).json({ error: 'Unable to validate session. Please try again.' });
+    }
     if (tid) {
       try {
         const tenant = await systemPrisma.tenant.findUnique({

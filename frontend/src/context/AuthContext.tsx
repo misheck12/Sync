@@ -1,4 +1,6 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
+import axios from 'axios';
+import toast from 'react-hot-toast';
 import api from '../utils/api';
 import {
   synchronizeExistingPushSubscription,
@@ -167,6 +169,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     if (user?.role !== 'PLATFORM_ADMIN') {
       await unsubscribeFromPushNotifications();
+    }
+    try {
+      await api.post('/auth/logout');
+    } catch (error) {
+      if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+        console.error('Failed to revoke login session', error);
+        toast.error('Unable to sign out securely. Please try again.');
+        return;
+      }
     }
     clearSession();
   };

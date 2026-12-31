@@ -7,6 +7,39 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum WebsiteRequestType {
+  CONTACT
+  SIGNUP
+}
+
+enum WebsiteRequestStatus {
+  NEW
+  REVIEWED
+}
+
+model WebsiteRequest {
+  id           String               @id @default(cuid())
+  type         WebsiteRequestType
+  status       WebsiteRequestStatus @default(NEW)
+  name         String
+  school       String
+  email        String
+  phone        String
+  message      String?
+  students     String?
+  role         String?
+  location     String?
+  planId       String?
+  planName     String?
+  planTier     String?
+  billingCycle String?
+  currency     String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([createdAt, id])
+}
+
 enum Role {
   PLATFORM_ADMIN
   SUPER_ADMIN
@@ -422,6 +455,7 @@ model User {
   timetablePeriodsTaught TimetablePeriod[]
   lessonPlans            LessonPlan[]
   notifications          Notification[]
+  authSessions           AuthSession[]
 
   // Chat Relations
   conversationParticipants ConversationParticipant[]
@@ -450,6 +484,29 @@ model User {
   @@unique([id, tenantId])
   @@index([tenantId])
   @@map("users")
+}
+
+model AuthSession {
+  id                String   @id @default(uuid())
+  userId            String
+  tenantId          String
+  user              User     @relation(fields: [userId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  credentialVersion String
+  role              String
+  impersonatedBy    String?
+  createdAt         DateTime @default(now())
+  expiresAt         DateTime
+  lastActiveAt      DateTime @default(now())
+  revokedAt         DateTime?
+  signInIp          String?
+  latestIp          String?
+  signInLocation    String?
+  latestLocation    String?
+  userAgent         String?
+
+  @@index([tenantId, userId, createdAt])
+  @@index([expiresAt])
+  @@map("auth_sessions")
 }
 
 model PushSubscription {

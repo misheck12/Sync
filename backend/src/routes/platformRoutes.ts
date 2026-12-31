@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticateToken, authorizeRole } from '../middleware/authMiddleware';
 import { platformHostGuard } from '../middleware/platformHostGuard';
+import { listWebsiteRequests, updateWebsiteRequest } from '../controllers/websiteRequestController';
 import {
   provisionTenant, listTenants, getTenant,
   updateTenantAdmin, suspendTenant, activateTenant,
@@ -34,6 +35,8 @@ router.get('/health', getPlatformHealth);
 router.get('/audit-logs', listPlatformAuditLogs);
 router.get('/security-events', listPlatformSecurityEvents);
 router.get('/operations-feed', listOperationsFeed);
+router.get('/website-requests', listWebsiteRequests);
+router.patch('/website-requests/:id', updateWebsiteRequest);
 
 router.post('/tenants', provisionTenant);
 router.get('/tenants', listTenants);

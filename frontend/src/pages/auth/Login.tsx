@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../utils/api';
+import api, { isDomainRoutedPortal } from '../../utils/api';
 import { isPlatformHost } from '../../utils/platformAccess';
 import {
   Loader2,
@@ -54,6 +54,12 @@ const Login = () => {
   }, [navigate]);
 
   useEffect(() => {
+    if (isDomainRoutedPortal()) {
+      api.get('/settings/public')
+        .then(r => setPublicSettings(r.data))
+        .catch(() => setError('Unable to identify your school portal. Please check the address or contact support.'));
+      return;
+    }
     const slug = resolveTenantSlug();
     if (!slug) return;
     localStorage.setItem('tenantSlug', slug);
@@ -69,15 +75,16 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const slug = resolveTenantSlug();
-      if (!slug) {
-        setError('Unable to identify your school portal. Please open the correct school link.');
-        setLoading(false);
-        return;
+      if (!isDomainRoutedPortal()) {
+        const slug = resolveTenantSlug();
+        if (!slug) {
+          setError('Unable to identify your school portal. Please open the correct school link.');
+          return;
+        }
+        localStorage.setItem('tenantSlug', slug);
       }
 
       localStorage.removeItem('platformSession');
-      localStorage.setItem('tenantSlug', slug);
       const response = await api.post('/auth/login', { email, password });
 
       const { token, user } = response.data;

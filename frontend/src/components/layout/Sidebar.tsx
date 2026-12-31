@@ -142,6 +142,7 @@ const Sidebar = ({ isOpen = false, onClose }: SidebarProps) => {
       title: 'Platform',
       items: [
         { icon: Building2, label: 'Tenants', path: '/ops/tenants', roles: ['PLATFORM_ADMIN'] },
+        { icon: MessageSquare, label: 'Requests', path: '/ops/requests', roles: ['PLATFORM_ADMIN'] },
         { icon: Server, label: 'Health', path: '/ops/health', roles: ['PLATFORM_ADMIN'] },
         { icon: FileWarning, label: 'Ops Feed', path: '/ops/operations', roles: ['PLATFORM_ADMIN'] },
         { icon: ShieldAlert, label: 'Security', path: '/ops/security', roles: ['PLATFORM_ADMIN'] },

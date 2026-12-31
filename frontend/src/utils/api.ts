@@ -4,6 +4,14 @@ const AUTH_ERROR_MESSAGES = new Set(['Access token required', 'Invalid or expire
 
 const DEFAULT_TENANT_SLUG = 'lyangend';
 
+export const isDomainRoutedPortal = () => {
+  const host = window.location.hostname.toLowerCase();
+  const sharedHosts = ((import.meta.env.VITE_TENANT_DOMAIN_SHARED_HOSTS || '') as string)
+    .split(',').map(value => value.trim().toLowerCase());
+  return import.meta.env.VITE_TENANT_DOMAIN_ROUTING_ENABLED === 'true'
+    && host !== 'localhost' && host !== '127.0.0.1' && !sharedHosts.includes(host);
+};
+
 const api = axios.create({
   baseURL: '/api/v1',
   headers: {
@@ -37,7 +45,7 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
     const isPlatformRoute = typeof config.url === 'string' && config.url.startsWith('/platform');
-    const tenantSlug = isPlatformRoute ? '' : getTenantSlug();
+    const tenantSlug = isPlatformRoute || isDomainRoutedPortal() ? '' : getTenantSlug();
     if (tenantSlug) {
       config.headers['X-Tenant-Slug'] = tenantSlug;
     }

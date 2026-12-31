@@ -67,11 +67,14 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { getQueueRuntimeStatus } from './queues/queueRuntime';
 import { getFinancialSnapshotCacheStatus } from './cache/financialSnapshotCache';
 import { getSmsRateLimitRuntimeStatus } from './services/smsRateLimitService';
+import { resolveTenantDomain } from './middleware/tenantDomain';
 
 const app: Application = express();
 
-// Trust proxy — required behind Azure Container Apps / nginx
-app.set('trust proxy', 1);
+// Only trust the configured proxy addresses; never trust arbitrary forwarded headers.
+app.set('trust proxy', process.env.TRUSTED_PROXIES
+  ? process.env.TRUSTED_PROXIES.split(',').map(value => value.trim()).filter(Boolean)
+  : false);
 
 // Security Middleware
 const allowedOrigins = process.env.CORS_ORIGINS
@@ -98,6 +101,7 @@ app.use(morgan('dev'));
 
 // Apply rate limiting to all routes
 app.use('/api/', generalLimiter);
+app.use('/api/v1', resolveTenantDomain);
 
 // Uploaded files are capability-protected with short-lived, tenant/path-bound signatures.
 app.use('/uploads', generalLimiter, tenantFileRoutes);
@@ -169,7 +173,7 @@ app.use('/api/v1/tenant', tenantRoutes);
 // Platform Administration (cross-tenant)
 app.use('/api/v1/platform', platformRoutes);
 
-// Public marketing pricing (never exposes platform settings or tenant invoices).
+// Public marketing pricing and website enquiries.
 app.use('/api/v1/website', websiteRoutes);
 
 // Tenant self-service subscription billing (pay platform invoices via Lenco)

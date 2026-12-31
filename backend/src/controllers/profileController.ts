@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { AuthRequest } from '../middleware/authMiddleware';
+import { preserveSessionAfterPasswordChange } from '../services/authSessionService';
 import { prisma } from '../utils/prisma';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
@@ -77,6 +79,9 @@ const changePasswordSchema = z.object({
 
 export const changePassword = async (req: Request, res: Response) => {
   try {
+    if ((req as AuthRequest).user?.impersonatedBy) {
+      return res.status(403).json({ message: 'Password changes are not allowed during support access' });
+    }
     const userId = (req as any).user?.userId;
     const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
 
@@ -93,6 +98,8 @@ export const changePassword = async (req: Request, res: Response) => {
       where: { id: userId },
       data: { passwordHash: hashedPassword }
     });
+    const identity = (req as AuthRequest).user!;
+    await preserveSessionAfterPasswordChange(user.tenantId, user.id, identity.sessionId!, hashedPassword);
 
     res.json({ message: 'Password updated successfully' });
   } catch (error) {

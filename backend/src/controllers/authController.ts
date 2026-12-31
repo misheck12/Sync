@@ -3,6 +3,7 @@ import { prisma, systemPrisma } from '../utils/prisma';
 import { runWithTenant } from '../middleware/tenantContext';
 import { z } from 'zod';
 import { comparePassword, generateToken, hashPassword } from '../utils/auth';
+import { createAuthSession } from '../services/authSessionService';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -18,9 +19,9 @@ const registerSchema = z.object({
 
 /**
  * Resolve tenantId from request.
- * Priority: x-tenant-slug header → x-tenant-id header
+ * Priority: verified portal hostname, then x-tenant-slug or x-tenant-id.
  */
-async function resolveTenant(req: Request): Promise<{
+async function resolveTenant(req: Request, res: Response): Promise<{
   id: string;
   slug: string;
   name: string;
@@ -30,6 +31,7 @@ async function resolveTenant(req: Request): Promise<{
   maintenanceMessage: string | null;
   trialEndsAt: Date | null;
 } | null> {
+  if (res.locals.domainTenant) return res.locals.domainTenant;
   const slug = req.headers['x-tenant-slug'] as string;
   if (slug) {
     const tenant = await systemPrisma.tenant.findUnique({ where: { slug } });
@@ -77,8 +79,7 @@ export const login = async (req: Request, res: Response) => {
     const { email, password } = loginSchema.parse(req.body);
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Resolve tenant from header
-    const tenant = await resolveTenant(req);
+    const tenant = await resolveTenant(req, res);
     if (!tenant) {
       await logAuthEvent(req, 'SYSTEM', 'LOGIN_FAILED', null, { email: normalizedEmail, reason: 'missing_or_invalid_tenant' });
       return res.status(400).json({ error: 'Missing or invalid tenant. Provide x-tenant-slug or x-tenant-id header.' });
@@ -118,7 +119,8 @@ export const login = async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const token = generateToken(user.id, user.role, user.tenantId, user.branchId);
+    const session = await createAuthSession(req, user);
+    const token = generateToken(user.id, user.role, user.tenantId, user.branchId, { sessionId: session.id });
     await logAuthEvent(req, tenant.id, 'LOGIN', user.id, { email: normalizedEmail });
 
     res.json({
@@ -141,6 +143,7 @@ export const login = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ error: error.errors });
     }
+    console.error('[Auth] Failed to sign in or create session', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
@@ -150,7 +153,7 @@ export const register = async (req: Request, res: Response) => {
   try {
     const { email, password, fullName, role } = registerSchema.parse(req.body);
 
-    const tenant = await resolveTenant(req);
+    const tenant = await resolveTenant(req, res);
     if (!tenant) {
       return res.status(400).json({ error: 'Missing or invalid tenant. Provide x-tenant-slug or x-tenant-id header.' });
     }
@@ -172,7 +175,8 @@ export const register = async (req: Request, res: Response) => {
       },
     }));
 
-    const token = generateToken(user.id, user.role, user.tenantId, user.branchId);
+    const session = await createAuthSession(req, user);
+    const token = generateToken(user.id, user.role, user.tenantId, user.branchId, { sessionId: session.id });
 
     res.status(201).json({
       token,
@@ -188,6 +192,7 @@ export const register = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ error: error.errors });
     }
+    console.error('[Auth] Failed to register user or create session', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };

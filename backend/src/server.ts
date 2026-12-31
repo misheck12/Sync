@@ -16,6 +16,9 @@ import { runWithTenant } from './middleware/tenantContext';
 import { initializeQueueRuntime, shutdownQueueRuntime } from './queues/queueRuntime';
 import { getTenantFileUrlTtlSeconds } from './services/tenantFileService';
 import {
+  initializeSessionLocations, purgeSessionHistory, setSessionSocketServer, validateAuthSession,
+} from './services/authSessionService';
+import {
   initializeApiRateLimitRuntime,
   shutdownApiRateLimitRuntime,
 } from './middleware/rateLimiter';
@@ -58,10 +61,15 @@ io.use(async (socket, next) => {
       userId?: string;
       tenantId?: string;
       role?: string;
+      sessionId?: string;
+      impersonatedBy?: string;
     };
     if (!claims.userId || !claims.tenantId || !claims.role) {
       return next(new Error('Invalid tenant identity'));
     }
+    if (!await validateAuthSession({
+      ...claims, userId: claims.userId, role: claims.role,
+    })) return next(new Error('Session expired or revoked'));
 
     const [tenant, user] = await Promise.all([
       systemPrisma.tenant.findUnique({ where: { id: claims.tenantId }, select: { status: true } }),
@@ -84,11 +92,36 @@ io.use(async (socket, next) => {
 // Attach io to app for use in controllers
 (app as any).io = io;
 setClassroomSocketServer(io);
+setSessionSocketServer(io);
 
 // Socket.io connection handler
 io.on('connection', (socket) => {
   console.log(`Socket connected: ${socket.id}`);
-  const identity = socket.data.user as { userId: string; tenantId: string; role: string };
+  const identity = socket.data.user as {
+    userId: string; tenantId: string; role: string; sessionId: string; impersonatedBy?: string;
+  };
+  socket.join(`session:${identity.sessionId}`);
+  socket.use(async (_packet, next) => {
+    try {
+      if (!await validateAuthSession(identity, undefined, true)) {
+        socket.disconnect(true);
+        return next(new Error('Session expired or revoked'));
+      }
+      next();
+    } catch (error) {
+      console.error('[Sessions] Socket validation failed', error);
+      socket.disconnect(true);
+      next(new Error('Unable to validate session'));
+    }
+  });
+  const sessionCheck = setInterval(() => {
+    validateAuthSession(identity).then(valid => {
+      if (!valid) socket.disconnect(true);
+    }).catch(error => {
+      console.error('[Sessions] Socket session check failed', error);
+      socket.disconnect(true);
+    });
+  }, 30_000);
   const joinedConversations = new Set<string>();
 
   // User joins their personal room
@@ -145,11 +178,14 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    clearInterval(sessionCheck);
     console.log(`Socket disconnected: ${socket.id}`);
   });
 });
 
 const startServer = async (): Promise<void> => {
+  await initializeSessionLocations();
+  await purgeSessionHistory();
   const fileUrlTtlSeconds = getTenantFileUrlTtlSeconds();
   console.log(`[Files] Signed URL lifetime: ${fileUrlTtlSeconds}s`);
   const rateLimitStatus = await initializeApiRateLimitRuntime();
@@ -161,20 +197,28 @@ const startServer = async (): Promise<void> => {
   const queueStatus = await initializeQueueRuntime();
   console.log(`[Queue] Runtime state: ${queueStatus.state}`);
 
-  server.listen(PORT, () => {
+  const onListening = () => {
     console.log(`Server is running on port ${PORT}`);
 
     // Start background scheduler for automated debt collection
     initScheduler();
     initClassroomAutomationScheduler();
     initDomainVerificationScheduler();
+    setInterval(() => {
+      purgeSessionHistory().catch(error => console.error('[Sessions] History cleanup failed', error));
+    }, 60 * 60 * 1000);
 
     // Process scheduled announcements every minute
     setInterval(() => {
       forEachActiveTenant('ScheduledAnnouncements', async () => processScheduledAnnouncements(), 55 * 1000)
         .catch((error) => console.error('[ScheduledAnnouncements] Cycle failed:', error));
     }, 60 * 1000);
-  });
+  };
+  if (process.env.BIND_ADDRESS) {
+    server.listen(Number(PORT), process.env.BIND_ADDRESS, onListening);
+  } else {
+    server.listen(PORT, onListening);
+  }
 };
 
 let isShuttingDown = false;

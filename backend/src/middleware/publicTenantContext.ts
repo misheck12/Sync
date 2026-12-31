@@ -6,6 +6,9 @@ const normalizeHost = (value: string) => value.trim().toLowerCase().split(':')[0
 
 export async function requirePublicTenant(req: Request, res: Response, next: NextFunction) {
   try {
+    if (res.locals.domainTenant) {
+      return runWithTenant(res.locals.domainTenant.id, () => next());
+    }
     const slug = String(req.headers['x-tenant-slug'] || '').trim().toLowerCase();
     const tenantId = String(req.headers['x-tenant-id'] || '').trim();
     const host = normalizeHost(String(req.headers['x-forwarded-host'] || req.headers.host || ''));

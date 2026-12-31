@@ -72,7 +72,7 @@ describe('public tenant fallbacks', () => {
   it('allows public requests without a matching tenant to continue without a 500', async () => {
     const next = jest.fn();
     const req = { headers: { host: 'localhost:4000' } } as any;
-    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() } as any;
+    const res = { locals: {}, status: jest.fn().mockReturnThis(), json: jest.fn() } as any;
 
     jest.spyOn(systemPrisma.tenant, 'findFirst').mockResolvedValue(null);
 

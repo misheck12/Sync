@@ -274,6 +274,75 @@ For more information on the importance of a professional README for your reposit
 
   Notes: The repo contains the app skeleton and documentation. Adjust `.env` values as appropriate for your environment.
 
+  ### Signed-in sessions and location
+
+  The profile page lists active sessions, sign-in/latest IP addresses, approximate
+  IP-based locations, activity times, and up to 200 recent sessions. Users can
+  revoke their own sessions; school `SUPER_ADMIN` users can select other users
+  in the same school and revoke their sessions. Support impersonation cannot
+  manage other users' sessions or change passwords. Revocations are audited.
+
+  Deploy the `20261208210000_auth_sessions` migration before restarting the backend.
+  Existing JWTs without a session ID are deliberately rejected: users must sign
+  in again. Session expiry remains 24 hours; this release does not add refresh
+  tokens. Password changes keep the current non-support session and revoke the
+  others. Password resets, role changes, and inactive accounts invalidate sessions
+  through server-side checks. HTTP requests fail closed if session validation fails.
+  WebSockets check on connection, incoming events, and every 30 seconds; local
+  revocation also disconnects the session room immediately.
+
+  Configure `GEOIP_CITY_DATABASE_PATH` with an absolute path to a locally mounted
+  MaxMind-compatible City `.mmdb` database. Obtain a licensed database separately
+  and refresh it regularly; the reader watches for replacement files. No IP
+  addresses are sent to external geolocation services. An absent database or
+  unmatched IP produces "Location unavailable"; an invalid configured file stops
+  startup explicitly. Locations and client-reported browser details are not proof
+  of identity and may be inaccurate with VPNs or shared/mobile networks.
+
+  Set `TRUSTED_PROXIES` to a comma-separated list of actual proxy IP addresses or
+  CIDRs. Without it, forwarded IP headers are ignored. The edge must overwrite
+  untrusted forwarding headers and the backend must not be directly publicly
+  accessible. Verify this against the actual deployment's proxy chain.
+  Expired session records (including their IP/location metadata) are removed
+  hourly after 180 days from expiry. Existing audit logs retain their separate
+  policy. Last activity writes are limited to once per minute unless the IP changes;
+  it is not an online-presence indicator.
+
+  ### School portal domains
+
+  Hostname-based tenant routing is opt-in. Before enabling it, configure the edge
+  to forward the original `Host`, install HTTPS certificates, and ensure the
+  backend is reachable only through trusted proxies. Keep existing school and
+  Ops host routes intact. In Hostinger DNS, point `*.syncsos.com` to the portal
+  edge; a wildcard certificate requires DNS-01 validation.
+  Route `/api/` directly from the edge to the backend with the original `Host`:
+  the frontend container's default API proxy replaces it with `BACKEND_HOST`.
+
+  Set `TENANT_DOMAIN_ROUTING_ENABLED=true` and
+  `TENANT_PORTAL_BASE_DOMAIN=syncsos.com` on the backend, and build the frontend
+  with `VITE_TENANT_DOMAIN_ROUTING_ENABLED=true`. Set
+  `TENANT_DOMAIN_SHARED_HOSTS` and the matching build-time
+  `VITE_TENANT_DOMAIN_SHARED_HOSTS` to comma-separated existing shared or legacy
+  hosts, such as a demo hostname. School slugs must be valid single DNS labels
+  and must not collide with existing edge hostnames; audit existing tenants
+  before enabling the feature. Container builds accept both Vite settings as
+  Docker build arguments.
+
+  New schools then have an intended portal URL of
+  `https://<slug>.syncsos.com`, shown in Ops. For a custom portal such as
+  `portal.school.com`, set `PLATFORM_CUSTOM_DOMAIN_TARGET` to the actual edge
+  CNAME target, enter the domain in Ops, and publish its generated CNAME and
+  TXT records. DNS verification does not provision an Nginx route or certificate:
+  those must be configured separately before the custom portal is usable.
+  Leave `school.com` and `www.school.com` pointed at the independent website.
+
+  The isolated Lightsail stack uses `infra/lightsail-platform.compose.yml`, a
+  separately built backend image, an external PostgreSQL database, and a private
+  `runtime.env` alongside the Compose file. `BIND_ADDRESS=127.0.0.1` keeps its
+  host-networked backend private. Its current edge and certificate cover only
+  the explicitly configured hosts; additional schools also require edge, TLS,
+  and CORS configuration until wildcard provisioning is implemented.
+
   ## **Contributing & Next Steps** <a name="contributing"></a>
 
   - To contribute: open an issue or submit a PR describing the feature or bug.

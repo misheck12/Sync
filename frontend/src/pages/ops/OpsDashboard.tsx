@@ -31,7 +31,7 @@ import { useAuth } from '../../context/AuthContext';
 
 type TenantStatus = 'ACTIVE' | 'SUSPENDED' | 'TRIAL';
 type TenantPlan = 'FREE' | 'STARTER' | 'PROFESSIONAL' | 'ENTERPRISE';
-type OpsView = 'tenants' | 'health' | 'operations' | 'security' | 'audit' | 'billing' | 'settings';
+type OpsView = 'tenants' | 'requests' | 'health' | 'operations' | 'security' | 'audit' | 'billing' | 'settings';
 type BillingCycleType = 'MONTHLY' | 'ANNUAL';
 type SupportTierType = 'BASIC' | 'PRIORITY' | 'DEDICATED';
 type PlatformInvoiceStatusType = 'DRAFT' | 'ISSUED' | 'PAID' | 'OVERDUE' | 'VOID';
@@ -58,6 +58,7 @@ interface TenantSummary {
   status: TenantStatus;
   plan: TenantPlan;
   domain?: string | null;
+  portalUrl?: string | null;
   domainStatus: TenantDomainStatus;
   domainDnsTarget?: string | null;
   domainVerificationToken?: string | null;
@@ -218,6 +219,25 @@ interface OperationsFeedItem {
   createdAt: string;
 }
 
+interface WebsiteRequest {
+  id: string;
+  type: 'CONTACT' | 'SIGNUP';
+  status: 'NEW' | 'REVIEWED';
+  name: string;
+  school: string;
+  email: string;
+  phone: string;
+  message: string | null;
+  students: string | null;
+  role: string | null;
+  location: string | null;
+  planName: string | null;
+  planTier: string | null;
+  billingCycle: string | null;
+  currency: string | null;
+  createdAt: string;
+}
+
 interface PlanPricing {
   id: string;
   plan: TenantPlan;
@@ -294,7 +314,7 @@ interface PlatformLencoSettings {
 
 const PLANS: TenantPlan[] = ['FREE', 'STARTER', 'PROFESSIONAL', 'ENTERPRISE'];
 const STATUSES: TenantStatus[] = ['ACTIVE', 'TRIAL', 'SUSPENDED'];
-const OPS_VIEWS: OpsView[] = ['tenants', 'health', 'operations', 'security', 'audit', 'billing', 'settings'];
+const OPS_VIEWS: OpsView[] = ['tenants', 'requests', 'health', 'operations', 'security', 'audit', 'billing', 'settings'];
 const money = (value: string | number | undefined | null, currency = 'ZMW') => {
   const num = Number(value || 0);
   return `${currency} ${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -398,6 +418,10 @@ const OpsDashboard = () => {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [securityEvents, setSecurityEvents] = useState<AuditLog[]>([]);
   const [operationsFeed, setOperationsFeed] = useState<OperationsFeedItem[]>([]);
+  const [websiteRequests, setWebsiteRequests] = useState<WebsiteRequest[]>([]);
+  const [requestCursor, setRequestCursor] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState('');
+  const [requestsLoading, setRequestsLoading] = useState(false);
   const [activeView, setActiveView] = useState<OpsView>(routeView);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -484,6 +508,34 @@ const OpsDashboard = () => {
     const response = await api.get('/platform/operations-feed');
     setOperationsFeed(response.data || []);
   }, []);
+
+  const loadWebsiteRequests = useCallback(async (cursor?: string) => {
+    setRequestsLoading(true);
+    setRequestError('');
+    try {
+      const response = await api.get('/platform/website-requests', { params: cursor ? { cursor } : {} });
+      setWebsiteRequests(previous => cursor ? [...previous, ...response.data.requests] : response.data.requests);
+      setRequestCursor(response.data.nextCursor);
+    } catch {
+      setRequestError('Could not load website requests. Please retry.');
+    } finally {
+      setRequestsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeView === 'requests') void loadWebsiteRequests();
+  }, [activeView, loadWebsiteRequests]);
+
+  const updateRequestStatus = async (item: WebsiteRequest) => {
+    try {
+      const status = item.status === 'NEW' ? 'REVIEWED' : 'NEW';
+      await api.patch(`/platform/website-requests/${item.id}`, { status });
+      setWebsiteRequests(previous => previous.map(request => request.id === item.id ? { ...request, status } : request));
+    } catch {
+      setRequestError('Could not update the request. Please retry.');
+    }
+  };
 
   const loadPricing = useCallback(async () => {
     const response = await api.get('/platform/billing/pricing');
@@ -572,7 +624,7 @@ const OpsDashboard = () => {
         name: editForm.name,
         status: editForm.status,
         plan: editForm.plan,
-        domain: editForm.domain || null,
+        ...(editForm.domain !== selectedTenant.domain ? { domain: editForm.domain || null } : {}),
         locale: editForm.locale,
         timezone: editForm.timezone,
         currency: editForm.currency,
@@ -897,7 +949,7 @@ const OpsDashboard = () => {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {activeView === 'tenants' ? 'Tenant Management' : activeView === 'health' ? 'System Health' : activeView === 'operations' ? 'Operations Feed' : activeView === 'security' ? 'Security Events' : activeView === 'billing' ? 'Billing' : activeView === 'settings' ? 'Platform Settings' : 'Audit Logs'}
+              {activeView === 'tenants' ? 'Tenant Management' : activeView === 'requests' ? 'Website Requests' : activeView === 'health' ? 'System Health' : activeView === 'operations' ? 'Operations Feed' : activeView === 'security' ? 'Security Events' : activeView === 'billing' ? 'Billing' : activeView === 'settings' ? 'Platform Settings' : 'Audit Logs'}
             </h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               {activeView === 'settings'
@@ -907,7 +959,7 @@ const OpsDashboard = () => {
           </div>
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={refreshAll}
+              onClick={() => { if (activeView === 'requests') void loadWebsiteRequests(); else void refreshAll(); }}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-[0_1px_0_rgba(15,23,42,0.02)] transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <RefreshCcw size={16} />
@@ -1301,6 +1353,11 @@ const OpsDashboard = () => {
                     <Building2 size={16} />
                     Custom domain
                   </div>
+                  {selectedTenant.portalUrl && (
+                    <p className="text-xs text-gray-500">
+                      Default portal: <a href={selectedTenant.portalUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline">{selectedTenant.portalUrl}</a>
+                    </p>
+                  )}
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-3 dark:border-slate-700">
                     <div>
                       <p className="text-xs font-medium text-gray-500">Status</p>
@@ -1325,6 +1382,7 @@ const OpsDashboard = () => {
                       <p className="font-semibold">DNS setup instructions</p>
                       <p className="mt-2">Create CNAME: <span className="font-mono">{selectedTenant.domainInstructions.host}</span> → <span className="font-mono">{selectedTenant.domainInstructions.target}</span></p>
                       <p className="mt-1">Create TXT: <span className="font-mono">{selectedTenant.domainInstructions.txtName}</span> = <span className="font-mono">{selectedTenant.domainInstructions.txtValue}</span></p>
+                      <p className="mt-2">DNS verification does not provision HTTPS or configure the web server.</p>
                     </div>
                   )}
                   {domainCheckResult && (
@@ -1432,6 +1490,35 @@ const OpsDashboard = () => {
             )}
           </aside>
         </div>
+      ) : activeView === 'requests' ? (
+        <section className="rounded-lg border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+          <div className="border-b border-gray-200 p-4 dark:border-slate-700">
+            <h2 className="font-semibold text-gray-900 dark:text-white">Contact and school signup requests</h2>
+            <p className="mt-1 text-sm text-gray-500">Review requests and create schools separately from Tenant Management.</p>
+          </div>
+          {requestError && <p role="alert" className="p-4 text-sm text-red-600">{requestError}</p>}
+          <div className="divide-y divide-gray-100 dark:divide-slate-700">
+            {websiteRequests.map(item => (
+              <div key={item.id} className="space-y-2 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">{item.school} — {item.type === 'SIGNUP' ? 'Signup' : 'Demo request'}</h3>
+                  <span className="text-sm text-gray-500">{item.status === 'NEW' ? 'New' : 'Reviewed'} · {new Date(item.createdAt).toLocaleString()}</span>
+                </div>
+                <p className="text-sm text-gray-700 dark:text-gray-300">{item.name}{item.role ? ` (${item.role})` : ''} · {item.email} · {item.phone}</p>
+                {item.location && <p className="text-sm text-gray-600 dark:text-gray-400">Location: {item.location}</p>}
+                {item.students && <p className="text-sm text-gray-600 dark:text-gray-400">Students: {item.students} · Plan: {item.planName} ({item.planTier}) · {item.billingCycle} · {item.currency}</p>}
+                {item.message && <p className="whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-400">{item.message}</p>}
+                <p className="text-xs text-gray-500">Reference: {item.id}</p>
+                <button type="button" onClick={() => void updateRequestStatus(item)} className="rounded-lg border border-slate-300 px-3 py-1 text-sm text-slate-700 dark:border-slate-600 dark:text-slate-200">
+                  Mark {item.status === 'NEW' ? 'reviewed' : 'new'}
+                </button>
+              </div>
+            ))}
+            {!requestsLoading && !requestError && websiteRequests.length === 0 && <p className="p-6 text-sm text-gray-500">No website requests yet.</p>}
+          </div>
+          {requestsLoading && <p className="p-4 text-sm text-gray-500">Loading requests...</p>}
+          {requestCursor && !requestsLoading && <button type="button" onClick={() => void loadWebsiteRequests(requestCursor)} className="m-4 rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-600">Load more</button>}
+        </section>
       ) : activeView === 'health' ? (
         <section className="grid gap-4 lg:grid-cols-3">
           <div className="rounded-lg border border-gray-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">

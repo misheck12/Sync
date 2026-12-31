@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { systemPrisma as prisma } from '../utils/prisma';
 import { comparePassword, generateToken, hashPassword } from '../utils/auth';
+import { createAuthSession } from '../services/authSessionService';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { AVAILABLE_FEATURES, getEnabledFeatures } from '../services/tenantFeatureService';
 import {
@@ -15,6 +16,7 @@ import { signTenantFileUrl } from '../services/tenantFileService';
 import { getApiRateLimitRuntimeStatus } from '../middleware/rateLimiter';
 import { getFinancialSnapshotCacheStatus } from '../cache/financialSnapshotCache';
 import { getSmsRateLimitRuntimeStatus } from '../services/smsRateLimitService';
+import { getTenantPortalUrl, isValidPortalSlug, tenantDomainRoutingEnabled } from '../middleware/tenantDomain';
 import {
   getPricingConfigs,
   updatePlanPricing,
@@ -360,7 +362,8 @@ export const platformLogin = async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const token = generateToken(user.id, user.role, '', null);
+    const session = await createAuthSession(req, user);
+    const token = generateToken(user.id, user.role, '', null, { sessionId: session.id });
 
     await logPlatformAuthEvent(req, 'LOGIN', user.id, { email: normalizedEmail });
 
@@ -377,6 +380,7 @@ export const platformLogin = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ error: error.errors });
     }
+    console.error('[Auth] Failed to create platform login session', error);
     res.status(500).json({ error: 'Failed to sign in' });
   }
 };
@@ -499,6 +503,10 @@ export const provisionTenant = async (req: AuthRequest, res: Response) => {
       branchCode: (req.body.branchCode || 'MAIN').trim().toUpperCase(),
       adminEmail: req.body.adminEmail?.trim().toLowerCase(),
     });
+
+    if (tenantDomainRoutingEnabled() && !isValidPortalSlug(parsed.slug)) {
+      return res.status(400).json({ error: 'School slug is reserved or invalid for a portal hostname' });
+    }
 
     const existing = await prisma.tenant.findUnique({ where: { slug: parsed.slug } });
     if (existing) {
@@ -677,6 +685,7 @@ export const getTenant = async (req: Request, res: Response) => {
 
     res.json({
       ...tenant,
+      portalUrl: getTenantPortalUrl(tenant.slug),
       domainInstructions: tenant.domain ? buildDomainInstructions(tenant.domain, tenant.domainDnsTarget, tenant.domainVerificationToken) : null,
       counts,
       usage,
@@ -953,13 +962,16 @@ export const impersonateTenantUser = async (req: AuthRequest, res: Response) => 
         tenantId: true,
         branchId: true,
         isActive: true,
+        passwordHash: true,
       },
     });
 
     if (!target) return res.status(404).json({ error: 'Tenant admin not found' });
     if (!target.isActive) return res.status(400).json({ error: 'Cannot impersonate a disabled admin' });
 
+    const session = await createAuthSession(req, target, req.user?.userId);
     const token = generateToken(target.id, target.role, target.tenantId, target.branchId, {
+      sessionId: session.id,
       impersonatedBy: req.user?.userId,
       impersonationReason: reason || 'Platform support',
     });

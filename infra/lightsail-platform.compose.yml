@@ -1,0 +1,71 @@
+name: sync-platform
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    ports:
+      - "127.0.0.1:6381:6379"
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: sync-platform-backend:initial
+    restart: unless-stopped
+    network_mode: host
+    env_file: runtime.env
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:4082/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
+
+  communication-worker:
+    image: sync-platform-backend:initial
+    restart: unless-stopped
+    network_mode: host
+    env_file: runtime.env
+    command: npm run worker:communications
+    healthcheck:
+      disable: true
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  payment-worker:
+    image: sync-platform-backend:initial
+    restart: unless-stopped
+    network_mode: host
+    env_file: runtime.env
+    command: npm run worker:payments
+    healthcheck:
+      disable: true
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_TENANT_DOMAIN_ROUTING_ENABLED: "true"
+    image: sync-platform-frontend:initial
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4083:80"
+
+volumes:
+  redis:
+  uploads:

@@ -3,6 +3,7 @@ import { User, Mail, Camera, Lock, Save, Upload } from 'lucide-react';
 import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import CameraModal from '../../components/CameraModal';
+import Sessions from './Sessions';
 
 const Profile = () => {
   const { user, refreshUser } = useAuth();
@@ -57,7 +58,7 @@ const Profile = () => {
         currentPassword: passwords.currentPassword,
         newPassword: passwords.newPassword
       });
-      alert('Password updated successfully');
+      alert('Password updated successfully. Other sessions have been signed out.');
       setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (error: any) {
       alert(error.response?.data?.message || 'Failed to update password');
@@ -190,6 +191,8 @@ const Profile = () => {
           </div>
         </form>
       </div>
+
+      <Sessions />
 
       <CameraModal 
         isOpen={showCamera} 
